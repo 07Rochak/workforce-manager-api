@@ -2,6 +2,7 @@ package io.dev.workforce.service.impl;
 
 import io.dev.workforce.dto.EmployeeDto;
 import io.dev.workforce.entity.Employee;
+import io.dev.workforce.exception.DuplicateResourceException;
 import io.dev.workforce.exception.ResourceNotFoundException;
 import io.dev.workforce.mapper.EmployeeMapper;
 import io.dev.workforce.repository.EmployeeRepository;
@@ -20,6 +21,10 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public EmployeeDto createEmployee(EmployeeDto employeeDto) {
+        if(employeeRepository.existsByEmail(employeeDto.getEmail()))
+        {
+            throw new DuplicateResourceException("Employee with this email exists");
+        }
         Employee employee = EmployeeMapper.mapToEmployee(employeeDto);
         Employee savedEmployee = employeeRepository.save(employee);
         EmployeeDto savedEmployeeDto = EmployeeMapper.mapToEmployeeDto(savedEmployee);
